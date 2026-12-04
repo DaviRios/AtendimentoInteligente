@@ -3,40 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172925">
   <title>Painel · Atendimento Inteligente</title>
   <link rel="stylesheet" href="/assets/styles.css">
   <script src="/assets/painel.js" type="module"></script>
 </head>
-<body>
+<body class="panel-page">
   <header class="masthead">
     <div class="shell masthead-inner">
-      <a class="brand" href="/painel">Atendimento<span>Inteligente</span></a>
+      <a class="brand" href="/painel">
+        <span class="brand-symbol" aria-hidden="true"></span>
+        <span class="brand-name">Atendimento <strong>Inteligente</strong></span>
+      </a>
       <a class="masthead-link" href="/">Formulário do cliente</a>
     </div>
   </header>
   <main class="shell workspace">
     <nav class="queues" aria-label="Filas de atendimento">
       <h2>Filas</h2>
-      <div id="filters">
-        <a href="/painel" aria-current="page">Todos os atendimentos</a>
-        <a href="?equipe=manual">Triagem manual</a>
+      <div id="filters" class="queue-links">
+        <a href="/painel" aria-current="page"><span class="queue-icon queue-icon-inbox" aria-hidden="true"></span>Todos os casos</a>
+        <a href="?equipe=manual"><span class="queue-icon queue-icon-manual" aria-hidden="true"></span>Triagem manual</a>
+      </div>
+      <div class="team-navigation">
+        <h2>Equipes</h2>
+        <div id="team-filters" class="queue-links"></div>
       </div>
     </nav>
     <section aria-labelledby="queue-title">
       <div class="titlebar">
         <div>
-          <h1 id="queue-title">Atendimentos</h1>
-          <p>Data e hora de recebimento no fuso de Brasília.</p>
+          <p class="queue-context">Painel da equipe</p>
+          <h1 id="queue-title" tabindex="-1">Atendimentos</h1>
         </div>
-        <button id="refresh" class="secondary" type="button">Atualizar</button>
+        <button id="refresh" class="refresh-button" type="button">Atualizar</button>
       </div>
-      <p id="load-status" class="card empty" role="status">Carregando atendimentos…</p>
-      <div id="tickets" class="ticket-list"></div>
-      <nav id="pagination" class="pagination" aria-label="Páginas da fila" hidden>
-        <a id="previous">Anteriores</a>
-        <span id="page-number"></span>
-        <a id="next">Próximos</a>
-      </nav>
+      <div class="queue-card">
+        <div class="queue-toolbar">
+          <p id="queue-count" class="queue-count" aria-live="polite"></p>
+          <p class="queue-clock">Horário de Brasília</p>
+        </div>
+        <div id="ticket-columns" class="ticket-columns ticket-grid" aria-hidden="true" hidden>
+          <span>Assunto</span>
+          <span>Equipe</span>
+          <span>Recebido em</span>
+          <span>Situação</span>
+        </div>
+        <p id="load-status" class="empty" role="status">Carregando atendimentos…</p>
+        <div id="tickets" class="ticket-list"></div>
+        <nav id="pagination" class="pagination" aria-label="Páginas da fila" hidden>
+          <a id="previous">Anteriores</a>
+          <span id="page-number"></span>
+          <a id="next">Próximos</a>
+        </nav>
+      </div>
     </section>
   </main>
 </body>

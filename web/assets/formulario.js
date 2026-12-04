@@ -12,6 +12,7 @@ form.addEventListener('submit', async (event) => {
   const body = JSON.stringify(Object.fromEntries(fields));
   if (retry?.body !== body) retry = { body, key: crypto.randomUUID() };
   submit.disabled = true;
+  form.setAttribute('aria-busy', 'true');
   submit.textContent = 'Enviando…';
   error.hidden = true;
   try {
@@ -34,6 +35,7 @@ form.addEventListener('submit', async (event) => {
     error.hidden = false;
   } finally {
     submit.disabled = false;
+    form.removeAttribute('aria-busy');
     submit.textContent = 'Enviar mensagem';
   }
 });
