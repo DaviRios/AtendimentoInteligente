@@ -1,21 +1,29 @@
 # Decisões do MVP
 
-Use esta página para retomar as escolhas em aberto. Quando uma decisão for aprovada, registre o motivo e vincule a spec ou o ADR correspondente. O [escopo confirmado](../docs/specs/triagem-de-atendimento.md) vem da definição inicial do projeto.
+## Aprovadas
 
-| Escolha em aberto | Proposta | O que muda com a alternativa |
-| --- | --- | --- |
-| Stack e fila | TypeScript e PostgreSQL. Gravar mensagem e trabalho pendente na mesma transação. Um processo de triagem busca e executa o trabalho depois. | Uma fila dedicada com Redis permite escalar a execução de forma independente. Exige garantir a publicação do trabalho após a gravação, por exemplo com uma tabela de saída transacional. |
-| Falha de IA | Retentar falhas temporárias com espera crescente e limite. Encaminhar saídas inválidas e tentativas esgotadas para triagem manual. | Triagem manual imediata elimina a espera por retentativas e transfere cada oscilação à equipe. |
-| Primeira integração | Usar simulador para demonstrar o sucesso, as saídas inválidas e os períodos de indisponibilidade. | Provedor real já permite medir qualidade, latência e consumo do modelo. Depende da escolha do provedor e introduz custo por tentativa. |
-| Categorias e prioridades | Confirmar o departamento de cada assunto, quando a prioridade é alta e como lidar com vários assuntos na mesma mensagem. O exemplo já associa cobrança duplicada a financeiro e prioridade alta. | As regras escolhidas determinam o esquema, os exemplos rotulados e os encaminhamentos. |
-| Canal e equipe | Definir a origem da mensagem, como o canal repete entregas e como o funcionário envia o texto aprovado. | O canal determina os identificadores de deduplicação, a confirmação de recebimento e o contrato de envio. |
-| Liberação de encaminhamento | Combinar uma amostra rotulada com cenários de falha induzida. Definir limites para acerto, cobertura e casos críticos antes de liberar o encaminhamento automático. | Os limites determinam quantos casos vão à equipe e quais erros podem justificar voltar ao modo assistido. |
+| Decisão | Efeito no projeto |
+| --- | --- |
+| TypeScript e PostgreSQL com fila no banco | O formulário confirma o recebimento após persistir a mensagem e o trabalho de triagem. Um worker busca os trabalhos disponíveis. [ADR](../docs/adr/0001-fila-no-postgresql.md) |
+| Simulador para a primeira versão | Demonstra fluxo de sucesso, saída inválida e indisponibilidade com exemplos sintéticos. A avaliação de um modelo real começa após a escolha do provedor. |
+| Retentativas limitadas para falhas temporárias | A saída inválida segue direto para triagem manual. Uma falha temporária mantém o caso recuperável no painel até o sucesso ou o esgotamento das tentativas. |
+| Formulário com nome, e-mail e mensagem | A equipe recebe o conteúdo e a data e hora de recebimento registrada pelo banco. O formulário usa uma chave de envio para retentativas. |
+| Seis equipes | Financeiro, Suporte, Vendas, Depósito, Secretaria de reunião e Setor de feedback. Cada equipe tem seu filtro no painel. |
+| Cobrança duplicada | Encaminhamento a Financeiro com prioridade alta. |
 
-## Comportamento proposto durante falhas
+## Valores usados na demonstração
 
-1. Confirmar o recebimento só após gravação durável. Se a gravação falhar, devolver um erro que permita ao remetente repetir a entrega.
-2. Usar o identificador da mensagem no canal para que reenvios sejam vinculados ao mesmo atendimento.
-3. Registrar tentativa, motivo e horário de retentativa. Durante a espera, mostrar o caso no painel e permitir que a equipe assuma o atendimento.
-4. Conservar a mensagem original e o motivo da falha para triagem manual. Uma resposta atrasada da IA deve respeitar uma decisão humana já registrada.
+- O banco guarda o instante como `timestamptz` e a interface exibe em `America/Sao_Paulo`.
+- O worker faz até três tentativas, com 5 e 15 segundos entre elas. O prazo de uma chamada é de 10 segundos. Um trabalho assumido pelo worker volta a ficar disponível após 60 segundos se o processo for interrompido.
+- O simulador tem dois exemplos de encaminhamento, cobrança duplicada e feedback explícito. Mensagens sem correspondência nesses exemplos ficam para triagem manual.
+- A resposta aprovada fica registrada no atendimento, com o texto revisado e o horário de aprovação.
 
-O tempo de espera e o número de tentativas ficam em aberto até discutir quanto tempo a equipe pode aguardar pela IA. A capacidade de recuperar mensagens após perda do próprio banco depende da estratégia de backup e restauração do ambiente.
+## Ainda em decisão
+
+| Escolha | O que precisa ser definido |
+| --- | --- |
+| Prioridade e mensagens com vários assuntos | Outros casos de prioridade alta, quais níveis usar e como dividir ou encaminhar mensagens com mais de um pedido. |
+| Entrega da resposta | Envio simulado ou integração de saída por e-mail. |
+| Provedor e liberação | Qual provedor avaliar, quantos exemplos rotular e quais limites usar para acerto, cobertura e casos críticos. [Avaliação](../docs/avaliacao-triagem.md) |
+
+[Escopo e cenários](../docs/specs/triagem-de-atendimento.md)

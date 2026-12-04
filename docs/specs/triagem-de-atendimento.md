@@ -3,8 +3,10 @@
 ## Escopo confirmado
 
 - A referência de volume é de cerca de 500 mensagens por dia, com casos como cobrança duplicada, dificuldade de acesso à conta e cancelamento de assinatura.
-- O backend recebe e armazena a mensagem. A IA interpreta o assunto e produz uma classificação. O sistema usa a classificação para encaminhar o atendimento ao departamento responsável e exibe o caso no painel.
-- A IA sugere uma resposta. O funcionário acessa a mensagem original, revisa a sugestão e decide o texto a enviar.
+- O canal de entrada é um formulário com nome, e-mail e mensagem. O sistema gera o protocolo e registra a data e hora de recebimento no banco. O horário aparece no painel em Brasília, inclusive na fila de feedback.
+- O backend armazena a mensagem e o trabalho de triagem em PostgreSQL. Um worker executa a triagem em TypeScript. O painel organiza os atendimentos por equipe.
+- As equipes são Financeiro, Suporte, Vendas, Depósito, Secretaria de reunião e Setor de feedback.
+- A IA sugere uma resposta. O funcionário acessa a mensagem original, pode editar a sugestão e aprovar o texto. A entrega ao cliente depende da definição do canal de saída.
 - Mensagens recebidas continuam recuperáveis durante indisponibilidade da API de IA.
 
 ## Exemplos e contrato preliminar
@@ -19,23 +21,26 @@ Para “fui cobrado 2x”, o exemplo do projeto define a seguinte classificaçã
 }
 ```
 
-A resposta sugerida pode integrar a saída da IA, em um campo próprio. Um exemplo seria “Obrigado por avisar. Vamos verificar os lançamentos e retornar com uma atualização.” A taxonomia completa, as regras de prioridade e o encaminhamento de casos ambíguos aguardam decisão.
+A saída usada pelo worker inclui `sugestaoResposta`. O simulador também reconhece “quero deixar um feedback” e o encaminha ao Setor de feedback. Os exemplos sem regra demonstrada ficam na fila manual. Prioridade indefinida aparece como “A definir”.
 
 ## Cenários de aceitação
 
 | Cenário | Resultado observável |
 | --- | --- |
 | O cliente envia “fui cobrado 2x” e a IA devolve a classificação do exemplo | O painel exibe a mensagem original e a classificação. O atendimento aparece na fila do departamento mapeado para financeiro. |
-| A IA devolve JSON malformado, campo obrigatório ausente ou categoria fora da lista aprovada | O backend detecta o erro antes de aplicar o encaminhamento. A mensagem original continua recuperável. |
-| A API de IA cai após o recebimento da mensagem | A mensagem permanece recuperável, inclusive após reiniciar o processo de triagem. |
-| A IA sugere uma resposta | O funcionário pode revisar o texto antes de qualquer envio ao cliente. |
+| Um formulário é reenviado com o mesmo identificador e conteúdo | O backend devolve o protocolo e o horário originais. O painel mostra um único atendimento. |
+| O cliente envia “quero deixar um feedback” | O simulador encaminha ao Setor de feedback e o painel exibe o horário original de recebimento. |
+| A IA devolve JSON malformado, campo obrigatório ausente ou categoria fora da lista aprovada | O backend envia para triagem manual e preserva a mensagem original. |
+| A API de IA cai após o recebimento da mensagem | A mensagem permanece na fila, com retentativas limitadas. Esgotar as tentativas transfere o caso à triagem manual. |
+| Um funcionário assume um caso durante o processamento | O resultado atrasado do worker respeita o encaminhamento manual. |
+| A IA sugere uma resposta | O funcionário pode revisar o texto e a aprovação registra a versão revisada no atendimento. |
 
-Os pontos de teste propostos são o recebimento pelo backend, o retorno controlado do provedor de IA e a consulta do atendimento no painel. Os cenários de durabilidade devem usar o banco real da aplicação para exercitar o comportamento após reinício.
+Os testes exercitam o recebimento pelo backend, o retorno controlado do provedor de IA e a consulta do atendimento. Os cenários de durabilidade usam PostgreSQL real e uma nova instância do backend para simular o reinício.
 
-## Fatias propostas
+## Fatias do MVP
 
-1. **Receber e recuperar.** Gravar a mensagem e o trabalho de triagem antes de confirmar o recebimento. Mostrar o atendimento pendente no painel. Testar reinício e reenvio da mesma mensagem.
-2. **Classificar e encaminhar.** Validar o resultado de IA, aplicar o mapa de departamentos e mostrar classificação e sugestão. Depende da primeira fatia e da taxonomia.
-3. **Tratar falhas e revisar respostas.** Aplicar a política de retentativa e triagem manual. Permitir que o funcionário corrija a classificação e revise o texto. O envio depende do canal de atendimento escolhido.
+1. **Receber e recuperar.** Formulário, protocolo idempotente e fila persistida consultável no painel.
+2. **Classificar e encaminhar.** Simulador, contrato de saída, equipes e sugestão de resposta.
+3. **Tratar falhas e revisar respostas.** Retentativas, encaminhamento manual, edição e registro da aprovação.
 
 O [registro de decisões](../../vault/decisoes.md) detalha as escolhas em aberto e a [avaliação](../avaliacao-triagem.md) descreve como medir os resultados.
