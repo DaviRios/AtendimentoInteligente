@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel · Atendimento Inteligente</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/painel.js" type="module"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="/painel">Atendimento<span>Inteligente</span></a>
+      <a class="masthead-link" href="/">Formulário do cliente</a>
+    </div>
+  </header>
+  <main class="shell workspace">
+    <nav class="queues" aria-label="Filas de atendimento">
+      <h2>Filas</h2>
+      <div id="filters">
+        <a href="/painel" aria-current="page">Todos os atendimentos</a>
+        <a href="?equipe=manual">Triagem manual</a>
+      </div>
+    </nav>
+    <section aria-labelledby="queue-title">
+      <div class="titlebar">
+        <div>
+          <h1 id="queue-title">Atendimentos</h1>
+          <p>Data e hora de recebimento no fuso de Brasília.</p>
+        </div>
+        <button id="refresh" class="secondary" type="button">Atualizar</button>
+      </div>
+      <p id="load-status" class="card empty" role="status">Carregando atendimentos…</p>
+      <div id="tickets" class="ticket-list"></div>
+      <nav id="pagination" class="pagination" aria-label="Páginas da fila" hidden>
+        <a id="previous">Anteriores</a>
+        <span id="page-number"></span>
+        <a id="next">Próximos</a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

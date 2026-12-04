@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enviar mensagem · Atendimento Inteligente</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/formulario.js" type="module"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="/">Atendimento<span>Inteligente</span></a>
+    </div>
+  </header>
+  <main class="shell contact">
+    <div class="intro">
+      <h1>Como podemos ajudar?</h1>
+      <p>Envie sua mensagem para que a equipe responsável possa analisar seu pedido e responder.</p>
+    </div>
+    <section class="card form-card" aria-labelledby="form-title">
+      <h2 id="form-title">Enviar mensagem</h2>
+      <form id="contact-form" method="post" action="/api/atendimentos">
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" autocomplete="name" maxlength="120" required>
+
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+
+        <label for="mensagem">Mensagem</label>
+        <textarea id="mensagem" name="mensagem" rows="6" maxlength="5000" required></textarea>
+
+        <button type="submit" disabled>Enviar mensagem</button>
+        <p id="form-error" class="error" role="alert" hidden></p>
+      </form>
+      <noscript><p>Ative o JavaScript para enviar a mensagem pelo formulário.</p></noscript>
+      <div id="receipt" hidden>
+        <h3 tabindex="-1">Mensagem recebida</h3>
+        <p>Protocolo <strong id="receipt-id"></strong></p>
+        <p>Recebida em <time id="receipt-time"></time> (Brasília).</p>
+        <button class="secondary" id="another" type="button">Enviar outra mensagem</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

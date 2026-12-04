@@ -20,3 +20,4 @@ id_ed25519*
 .docker/config.json
 secrets/
 scripts/ai-infra-validation/node_modules/
+node_modules/
