@@ -1,16 +1,10 @@
 # Comandos do projeto
 
-Preencha com comandos confirmados nos manifestos, scripts ou ambiente aprovado.
-
 | Verificação | Comando |
 | --- | --- |
-| Build | A definir |
-| Lint | A definir |
-| Tipos | A definir |
-| Testes unitários | A definir |
-| Testes de integração | A definir |
-| Código morto | A definir |
-| Infra de IA | `python scripts/validate-ai-infra.py` |
+| Dependências do validador | `npm.cmd --prefix scripts/ai-infra-validation install` |
+| Infra de IA | `npm.cmd --prefix scripts/ai-infra-validation run verify` |
 | Relatório de uso | `node --test scripts/ai-usage-report.test.mjs` |
+| Espaços e finais de linha no diff | `git diff --check` |
 
 A autorização do usuário e as permissões do ambiente são requisitos distintos. Restrinja o escopo e registre comandos, bloqueios e resultados observados.

@@ -1,29 +1,19 @@
-# Infra de IA para projetos
+# Atendimento Inteligente
 
-Base para **Codex** e **Claude Code** com oito skills, cinco papéis de subagentes, exemplos de MCP e ferramentas opcionais de execução.
+Sistema de triagem para uma empresa que recebe cerca de 500 mensagens de clientes por dia. O backend registra cada mensagem, a IA sugere a classificação e a resposta, e a equipe acompanha o atendimento num painel. Um funcionário revisa a resposta antes do envio.
 
-## Primeiro uso
+O projeto está na fase de definição do MVP. O [Vault](vault/INDEX.md) reúne o escopo, as decisões a confirmar e os cenários de avaliação.
 
-1. Copie todo o conteúdo para a raiz do novo projeto, incluindo arquivos e diretórios que começam com ponto. Se já houver arquivos com o mesmo nome, integre as instruções e configurações existentes.
-2. Preencha [contexto](docs/agents/project-context.md), [comandos](docs/agents/command-policy.md) e [índice do Vault](vault/INDEX.md) com fatos e verificações do projeto.
-3. Inicie uma sessão a partir da raiz. No Codex, experimente `$discover-project`. No Claude Code, experimente `/discover-project`. Consulte o [fluxo](docs/agents/workflow.md) para as outras skills.
-4. Para validar a infraestrutura, use Node.js 18 ou posterior e rode os comandos abaixo. As dependências ficam no diretório do validador.
+## Infraestrutura de trabalho
 
-   ```sh
-   npm --prefix scripts/ai-infra-validation install
-   npm --prefix scripts/ai-infra-validation run verify
-   node --test scripts/ai-usage-report.test.mjs
-   ```
+A base de `ia-infra-default` inclui instruções para Codex e Claude Code, skills de projeto e um relatório opcional de uso de tokens. Comece pelo [índice do Vault](vault/INDEX.md) e abra somente as referências relevantes para a tarefa.
 
-| Caminho | Conteúdo |
-| --- | --- |
-| `AGENTS.md` e `CLAUDE.md` | Instruções compartilhadas e entrada do Claude Code |
-| `.agents/skills/` e `.claude/skills/` | Skills canônicas, referências, metadados Codex e wrappers Claude |
-| `.codex/agents/` e `.claude/agents/` | Exploração, pesquisa, planejamento e dois eixos de revisão |
-| `.codex/config.toml` e `.claude/settings.json` | Configurações locais dos clientes |
-| `docs/agents/` e `vault/` | Contexto, comandos, domínio, fluxo, checkpoints e telemetria |
-| [mcp/](mcp/README.md) | Ativação opcional e exemplos HTTP e stdio |
-| [sandbox/](sandbox/README.md) | Inspeção offline e trava para clientes de terminal Linux |
-| [extras/github/](extras/github/README.md) | Workflow opcional de detecção de segredos |
+Para validar a infraestrutura, use Node.js 18 ou mais recente.
 
-Cada projeto define sua stack, rastreador e estilo visual. As políticas da organização e do cliente continuam valendo no ambiente escolhido.
+```powershell
+npm.cmd --prefix scripts/ai-infra-validation install
+npm.cmd --prefix scripts/ai-infra-validation run verify
+node --test scripts/ai-usage-report.test.mjs
+```
+
+Os commits seguem Conventional Commits, por exemplo, `chore: import AI project infrastructure` e `docs: define triage MVP decisions`.
