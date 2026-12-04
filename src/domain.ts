@@ -10,6 +10,8 @@ export const equipes = {
 export type Equipe = keyof typeof equipes;
 export type Prioridade = 'alta' | null;
 
+export const assuntoCobrancaDuplicada = 'cobrança duplicada';
+
 export function isPrioridade(value: unknown): value is Prioridade {
   return value === 'alta' || value === null;
 }

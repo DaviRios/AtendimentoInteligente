@@ -1,9 +1,13 @@
 import type pg from 'pg';
-import { isEquipe, isPrioridade, isRecord, text } from './domain.ts';
+import { assuntoCobrancaDuplicada, isEquipe, isPrioridade, isRecord, text } from './domain.ts';
 import type { Equipe, Prioridade } from './domain.ts';
 
-type ProviderReply = { tipo: 'saida'; json: string } | { tipo: 'indisponivel' } | { tipo: 'revisar' };
-type Provider = (mensagem: string, signal: AbortSignal) => Promise<ProviderReply>;
+type ProviderReply =
+  | { tipo: 'saida'; json: string }
+  | { tipo: 'indisponivel'; tentarAposSegundos?: number }
+  | { tipo: 'revisar' }
+  | { tipo: 'erro_do_provedor' };
+export type Provider = (mensagem: string, signal: AbortSignal) => Promise<ProviderReply>;
 
 interface Classificacao {
   categoria: Equipe;
@@ -24,9 +28,11 @@ export function validarClassificacao(json: string): Classificacao | undefined {
     !isEquipe(result.categoria) || !isPrioridade(result.prioridade)) return;
   const assunto = text(result.assunto, 160);
   const sugestaoResposta = text(result.sugestaoResposta, 2000);
-  if (assunto && sugestaoResposta) {
-    return { categoria: result.categoria, prioridade: result.prioridade, assunto, sugestaoResposta };
-  }
+  if (!assunto || !sugestaoResposta) return;
+  const duplicatedCharge = assunto.toLocaleLowerCase('pt-BR') === assuntoCobrancaDuplicada;
+  if (duplicatedCharge && result.categoria !== 'financeiro') return;
+  if (duplicatedCharge !== (result.prioridade === 'alta')) return;
+  return { categoria: result.categoria, prioridade: result.prioridade, assunto, sugestaoResposta };
 }
 
 export function simular(mode: string): Provider {
@@ -38,7 +44,7 @@ export function simular(mode: string): Provider {
     ['fui cobrado 2x', {
       categoria: 'financeiro',
       prioridade: 'alta',
-      assunto: 'cobrança duplicada',
+      assunto: assuntoCobrancaDuplicada,
       sugestaoResposta: 'Obrigado por avisar. Vamos verificar os lançamentos e retornar com uma atualização.',
     }],
     ['quero deixar um feedback', {
@@ -58,7 +64,7 @@ export function simular(mode: string): Provider {
 const maxAttempts = 3;
 const timeoutMs = 10_000;
 
-async function callProvider(provedor: Provider, mensagem: string) {
+async function callProvider(provedor: Provider, mensagem: string): Promise<ProviderReply> {
   const controller = new AbortController();
   const timeout = Promise.withResolvers<ProviderReply>();
   const timer = setTimeout(() => {
@@ -68,7 +74,7 @@ async function callProvider(provedor: Provider, mensagem: string) {
   try {
     return await Promise.race([timeout.promise, provedor(mensagem, controller.signal)]);
   } catch {
-    return { tipo: 'erro_do_provedor' } as const;
+    return { tipo: 'erro_do_provedor' };
   } finally {
     clearTimeout(timer);
   }
@@ -112,7 +118,7 @@ export async function processarProximo(pool: pg.Pool, provedor: Provider) {
   const classification = output.tipo === 'saida' ? validarClassificacao(output.json) : undefined;
   const delays = [5, 15];
   const delay = output.tipo === 'indisponivel' && job.tentativas < maxAttempts
-    ? delays[job.tentativas - 1] : null;
+    ? Math.max(delays[job.tentativas - 1], output.tentarAposSegundos ?? 0) : null;
   const reasons = {
     saida: 'A classificação automática veio fora do contrato.',
     indisponivel: delay !== null

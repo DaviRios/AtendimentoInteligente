@@ -27,6 +27,9 @@ test('apenas categorias e prioridades do contrato podem gerar encaminhamento', (
   assert.deepEqual(validarClassificacao(JSON.stringify(valid)), valid);
   assert.equal(validarClassificacao(JSON.stringify({ ...valid, categoria: 'desconhecida' })), undefined);
   assert.equal(validarClassificacao(JSON.stringify({ ...valid, prioridade: 'urgente' })), undefined);
+  assert.equal(validarClassificacao(JSON.stringify({ ...valid, categoria: 'feedback', assunto: 'feedback' })), undefined);
+  assert.equal(validarClassificacao(JSON.stringify({ ...valid, assunto: 'pedido de estorno' })), undefined);
+  assert.equal(validarClassificacao(JSON.stringify({ ...valid, prioridade: null })), undefined);
   assert.equal(validarClassificacao(JSON.stringify({ ...valid, sugestaoResposta: '' })), undefined);
   assert.equal(validarClassificacao('{"categoria":'), undefined);
 });

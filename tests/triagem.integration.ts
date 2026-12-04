@@ -78,6 +78,18 @@ test('mantém a mensagem durante a espera e encerra a retentativa após três fa
   });
 });
 
+test('respeita o prazo de retentativa indicado pelo provedor', async () => {
+  await withDatabase(async (pool) => {
+    await receber(pool, randomUUID(), { nome: name, email, mensagem: 'fui cobrado 2x' });
+    assert.equal(await processarProximo(pool, async () => ({ tipo: 'indisponivel', tentarAposSegundos: 90 })), true);
+    const { rows } = await pool.query(`
+      SELECT estado, disponivel_em >= statement_timestamp() + interval '85 seconds' AS respeita_prazo
+      FROM atendimentos
+    `);
+    assert.deepEqual(rows[0], { estado: 'pendente', respeita_prazo: true });
+  });
+});
+
 test('um worker concorrente não assume o mesmo caso e a resposta tardia respeita a decisão humana', async () => {
   await withDatabase(async (pool) => {
     const created = await receber(pool, randomUUID(), { nome: name, email, mensagem: 'fui cobrado 2x' });
